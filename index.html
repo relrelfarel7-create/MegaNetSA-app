@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1e3a8a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Mega.net Sales" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <title>Mega.net Field Sales — Input Pelanggan</title>
+  <!-- Memuat Tailwind CSS untuk tata letak responsif dan modern -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Memuat font Inter dari Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#2563eb',
+              600: '#1d4ed8',
+              700: '#1e40af',
+              900: '#1e3a8a',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Mencegah scroll halaman saat menggambar tanda tangan di layar sentuh */
+    #signature-pad {
+      touch-action: none;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans min-h-screen antialiased">
+  <!-- Layar Login Sales Mega.net -->
+  <div id="login-screen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-brand-900 via-brand-700 to-sky-700">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl p-6 sm:p-8 space-y-6">
+      <div class="text-center space-y-2">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-brand-600 text-white flex items-center justify-center shadow-lg">
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0" />
+          </svg>
+        </div>
+        <h1 class="text-2xl font-bold text-slate-900 tracking-tight">MEGA.NET</h1>
+        <p class="text-sm text-slate-500">Login Aplikasi Field Sales</p>
+      </div>
+
+      <!-- Pesan error login -->
+      <div id="login-error" class="hidden rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium px-3.5 py-2.5"></div>
+
+      <form id="login-form" class="space-y-4" novalidate>
+        <div>
+          <label for="login-username" class="block text-sm font-medium text-slate-700 mb-1.5">Username</label>
+          <input
+            type="text"
+            id="login-username"
+            required
+            autocomplete="username"
+            placeholder="Masukkan username sales"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
+          />
+        </div>
+
+        <div>
+          <label for="login-password" class="block text-sm font-medium text-slate-700 mb-1.5">Password</label>
+          <input
+            type="password"
+            id="login-password"
+            required
+            autocomplete="current-password"
+            placeholder="Masukkan password"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
+          />
+        </div>
+
+        <button
+          type="submit"
+          class="w-full bg-brand-600 hover:bg-brand-700 active:bg-brand-900 text-white font-semibold text-sm py-3 px-4 rounded-xl shadow-sm transition cursor-pointer"
+        >
+          Masuk ke Aplikasi
+        </button>
+      </form>
+
+      <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3 text-xs text-slate-600 space-y-1">
+        <p class="font-semibold text-slate-700">Akun Demo Sales:</p>
+        <p>Username: <code class="bg-white px-1.5 py-0.5 rounded border border-slate-200 font-semibold text-brand-700">Meganet</code></p>
+        <p>Password: <code class="bg-white px-1.5 py-0.5 rounded border border-slate-200 font-semibold text-brand-700">mega123</code></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Wadah Aplikasi Utama (ditampilkan setelah login) -->
+  <div id="app-shell" class="hidden">
+  <!-- Header Aplikasi -->
+  <header class="bg-brand-900 text-white shadow-md sticky top-0 z-20">
+    <div class="max-w-5xl mx-auto px-4 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <!-- Logo Ikon SVG Mega.net -->
+        <div class="w-10 h-10 rounded-xl bg-blue-500/20 border border-blue-400/40 flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6 text-sky-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight">MEGA.NET</h1>
+            <span class="text-xs font-medium bg-sky-400/20 text-sky-200 px-2.5 py-0.5 rounded-full border border-sky-300/30">
+              Field Sales
+            </span>
+          </div>
+          <p class="text-xs text-blue-200">Form Pendaftaran Pelanggan Baru &amp; Tanda Tangan Digital</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-3 text-xs bg-white/10 px-3 py-2 rounded-xl self-start sm:self-auto">
+        <span class="inline-block w-2 h-2 rounded-full bg-emerald-400"></span>
+        <span>Sales Aktif: <strong id="header-sales-name" class="font-semibold text-white">ABDILAH</strong></span>
+        <button
+          type="button"
+          id="logout-btn"
+          class="ml-1 pl-2.5 border-l border-white/20 text-rose-200 hover:text-white font-semibold transition cursor-pointer"
+        >
+          Keluar
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Konten Utama -->
+  <main class="max-w-5xl mx-auto px-4 py-6 sm:py-8 space-y-8">
+    <!-- Kotak Notifikasi / Pesan Status (pengganti alert) -->
+    <div id="message-banner" class="hidden rounded-2xl p-4 border text-sm font-medium transition-all" role="alert"></div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Kolom Form Input (7 kolom di layar besar) -->
+      <form id="customer-form" class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-7 space-y-6" novalidate>
+        <div class="border-b border-slate-100 pb-4">
+          <h2 class="text-lg font-bold text-slate-900">Form Input Pelanggan Baru</h2>
+          <p class="text-sm text-slate-500 mt-0.5">Lengkapi data pelanggan, alamat pemasangan, paket, dan tanda tangan digital.</p>
+        </div>
+
+        <!-- Bagian 1: Data Pelanggan -->
+        <section class="space-y-4">
+          <div class="flex items-center gap-2 text-sm font-semibold text-brand-700">
+            <span class="w-6 h-6 rounded-full bg-brand-100 text-brand-700 flex items-center justify-center text-xs font-bold">1</span>
+            <h3>Data Pelanggan</h3>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="sm:col-span-2">
+              <label for="customer-name" class="block text-sm font-medium text-slate-700 mb-1.5">
+                Nama Pelanggan <span class="text-rose-500">*</span>
+              </label>
+              <input
+                type="text"
+                id="customer-name"
+                name="customerName"
+                required
+                placeholder="Contoh: Budi Santoso"
+                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
+              />
+            </div>
+
+            <div>
+              <label for="customer-phone" class="block text-sm font-medium text-slate-700 mb-1.5">
+                No. WhatsApp / HP <span class="text-rose-500">*</span>
+              </label>
+              <input
+                type="tel"
+                id="customer-phone"
+                name="customerPhone"
+                required
+                placeholder="0812-3456-7890"
+                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
+              />
+            </div>
+
+            <div>
+              <label for="sales-name" class="block text-sm font-medium text-slate-700 mb-1.5">
+                Nama Sales Mega.net
+              </label>
+              <input
+                type="text"
+                id="sales-name"
+                name="salesName"
+                value="ABDILAH"
+                class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
+              />
+            </div>
+          </div>
+        </section>
+
+        <!-- Bagian 2: Alamat Pelanggan -->
+        <section class="space-y-4 pt-2 border-t border-slate-100">
+          <div class="flex items-center gap-2 text-sm font-semibold text-brand-700">
+            <span class="w-6 h-6 rounded-full bg-brand-100 text-brand-700 flex items-center justify-center text-xs font-bold">2</span>
+            <h3>Alamat Pemasangan Pelanggan</h3>
+          </div>
+
+          <div>
+            <label for="customer-address" class="block text-sm font-medium text-slate-700 mb-1.5">
+              Alamat Lengkap <span class="text-rose-500">*</span>
+            </label>
+            <textarea
+              id="customer-address"
+              name="customerAddress"
+              rows="3"
+              required
+              placeholder="Nama jalan, nomor rumah, RT/RW, kelurahan, kecamatan, kota/kabupaten"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
+            ></textarea>
+          </div>
+
+          <div>
+            <label for="address-landmark" class="block text-sm font-medium text-slate-700 mb-1.5">
+              Patokan Lokasi (Opsional)
+            </label>
+            <input
+              type="text"
+              id="address-landmark"
+              name="addressLandmark"
+              placeholder="Contoh: Depan minimarket, pagar abu-abu"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
+            />
+          </div>
+        </section>
+
+        <!-- Bagian 3: Paket Langganan -->
+        <section class="space-y-4 pt-2 border-t border-slate-100">
+          <div class="flex items-center gap-2 text-sm font-semibold text-brand-700">
+            <span class="w-6 h-6 rounded-full bg-brand-100 text-brand-700 flex items-center justify-center text-xs font-bold">3</span>
+            <h3>Paket Langganan Mega.net</h3>
+          </div>
+
+          <div>
+            <label for="package-select" class="block text-sm font-medium text-slate-700 mb-1.5">
+              Pilih Paket Internet <span class="text-rose-500">*</span>
+            </label>
+            <select
+              id="package-select"
+              name="packageName"
+              required
+              class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
+            >
+              <option value="" data-price="0" data-desc="Pilih paket untuk melihat detail layanan.">-- Pilih Paket Langganan --</option>
+              <option value="Megal Lite 20 Mbps" data-price="120000" data-desc="Cocok untuk browsing, chat, dan 1-3 perangkat.">Megal Lite 20 Mbps — Rp 120.000/bln</option>
+              <option value="Mega Home 35 Mbps" data-price="190000" data-desc="Ideal untuk keluarga, streaming HD, dan WFH.">Mega Home 35 Mbps — Rp 190.000/bln</option>
+            </select>
+          </div>
+
+          <!-- Ringkasan detail paket terpilih -->
+          <div id="package-info-box" class="rounded-xl bg-brand-50/80 border border-brand-100 p-3.5 text-xs text-slate-700 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <span class="font-semibold text-brand-900" id="pkg-title">Belum ada paket dipilih</span>
+              <p class="text-slate-600 mt-0.5" id="pkg-desc">Silakan pilih salah satu paket langganan Mega.net di atas.</p>
+            </div>
+            <div class="text-left sm:text-right shrink-0">
+              <span class="text-xs text-slate-500 block">Tarif Bulanan</span>
+              <strong id="pkg-price" class="text-sm font-bold text-brand-700">Rp 0</strong>
+            </div>
+          </div>
+
+          <div>
+            <label for="sales-notes" class="block text-sm font-medium text-slate-700 mb-1.5">
+              Catatan Tambahan / Jadwal Survei (Opsional)
+            </label>
+            <input
+              type="text"
+              id="sales-notes"
+              name="salesNotes"
+              placeholder="Contoh: Survei sore setelah jam 16.00 WIB"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
+            />
+          </div>
+        </section>
+
+        <!-- Bagian 4: Tanda Tangan Digital -->
+        <section class="space-y-3 pt-2 border-t border-slate-100">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 text-sm font-semibold text-brand-700">
+              <span class="w-6 h-6 rounded-full bg-brand-100 text-brand-700 flex items-center justify-center text-xs font-bold">4</span>
+              <h3>Tanda Tangan Digital Pelanggan <span class="text-rose-500">*</span></h3>
+            </div>
+            <button
+              type="button"
+              id="clear-signature-btn"
+              class="text-xs font-semibold text-rose-600 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 px-3 py-1.5 rounded-lg transition cursor-pointer"
+            >
+              Hapus TTD
+            </button>
+          </div>
+
+          <p class="text-xs text-slate-500">
+            Tanda tangani di area kotak di bawah ini menggunakan jari, mouse, atau stylus sebagai persetujuan pengajuan layanan internet Mega.net.
+          </p>
+
+          <!-- Wrapper kanvas tanda tangan responsif -->
+          <div id="signature-wrapper" class="relative w-full h-44 sm:h-48 rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50/70 overflow-hidden">
+            <canvas id="signature-pad" class="w-full h-full block cursor-crosshair"></canvas>
+            <span id="signature-placeholder" class="pointer-events-none select-none absolute inset-0 flex items-center justify-center text-xs sm:text-sm text-slate-400 font-medium">
+              Tanda tangan pelanggan di sini
+            </span>
+          </div>
+
+          <label class="flex items-start gap-2.5 pt-1 cursor-pointer">
+            <input
+              type="checkbox"
+              id="agree-terms"
+              required
+              class="mt-0.5 w-4 h-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500"
+            />
+            <span class="text-xs text-slate-600 leading-relaxed">
+              Pelanggan menyatakan data yang diisi sudah benar dan menyetujui pengajuan berlangganan layanan internet <strong>Mega.net</strong>.
+            </span>
+          </label>
+        </section>
+
+        <!-- Tombol Aksi Form -->
+        <div class="pt-3 flex flex-col sm:flex-row gap-3">
+          <button
+            type="submit"
+            class="flex-1 bg-brand-600 hover:bg-brand-700 active:bg-brand-900 text-white font-semibold text-sm py-3 px-5 rounded-xl shadow-sm transition cursor-pointer flex items-center justify-center gap-2"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+            Simpan Data Pelanggan
+          </button>
+          <button
+            type="button"
+            id="reset-form-btn"
+            class="sm:w-auto bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm py-3 px-5 rounded-xl transition cursor-pointer"
+          >
+            Bersihkan Form
+          </button>
+        </div>
+      </form>
+
+      <!-- Kolom Riwayat & Preview Data Tersimpan (5 kolom di layar besar) -->
+      <aside class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6 space-y-5">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Riwayat Input Sales</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Daftar pelanggan tersimpan di perangkat ini</p>
+          </div>
+          <span id="submission-count" class="text-xs font-bold bg-brand-100 text-brand-700 px-3 py-1 rounded-full">
+            0 Data
+          </span>
+        </div>
+
+        <div id="submissions-list" class="space-y-4 max-h-[780px] overflow-y-auto pr-1">
+          <!-- Diisi otomatis oleh JavaScript -->
+        </div>
+
+        <!-- Pengaturan Tujuan Telegram (Opsional) -->
+        <div class="pt-4 border-t border-slate-100 space-y-3">
+          <div class="bg-sky-50 border border-sky-200/80 rounded-xl p-4 space-y-2.5">
+            <div class="flex items-center gap-2 text-xs font-semibold text-sky-800">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z"/>
+              </svg>
+              <span>Laporan Langsung ke Telegram</span>
+            </div>
+            <p class="text-[11px] text-sky-700 leading-relaxed">
+              Setiap kali data disimpan atau tombol <strong>Buka Telegram</strong> ditekan, aplikasi Telegram akan terbuka dengan isi laporan siap kirim.
+            </p>
+            <label class="flex items-center gap-2 cursor-pointer pt-0.5">
+              <input
+                type="checkbox"
+                id="tg-auto-open"
+                checked
+                class="w-4 h-4 rounded border-sky-300 text-sky-600 focus:ring-sky-500"
+              />
+              <span class="text-xs text-slate-700">Buka Telegram otomatis saat simpan form</span>
+            </label>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+  </div>
+
+  <script>
+    /**
+     * Utilitas format rupiah Indonesia
+     */
+    function formatRupiah(amount) {
+      const num = Number(amount) || 0;
+      return 'Rp ' + num.toLocaleString('id-ID');
+    }
+
+    /**
+     * Utilitas escape HTML untuk mencegah injeksi teks saat menampilkan data input
+     */
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text == null ? '' : String(text);
+      return div.innerHTML;
+    }
+
+    /**
+     * Menampilkan pesan notifikasi ramah pengguna (tanpa alert)
+     */
+    function showBanner(type, message) {
+      const banner = document.getElementById('message-banner');
+      if (!banner) return;
+
+      const styles = {
+        success: 'bg-emerald-50 border-emerald-200 text-emerald-800',
+        error: 'bg-rose-50 border-rose-200 text-rose-800',
+        info: 'bg-sky-50 border-sky-200 text-sky-800',
+      };
+
+      banner.className = `rounded-2xl p-4 border text-sm font-medium transition-all ${styles[type] || styles.info}`;
+      banner.textContent = message;
+      banner.classList.remove('hidden');
+
+      window.clearTimeout(showBanner._timer);
+      showBanner._timer = window.setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 4500);
+    }
+
+    /**
+     * Kelas pengelola kanvas tanda tangan digital dengan dukungan mouse & touch
+     */
+    class SignaturePad {
+      constructor(canvas, wrapper, placeholderEl, clearBtn) {
+        this.canvas = canvas;
+        this.wrapper = wrapper;
+        this.placeholderEl = placeholderEl;
+        this.clearBtn = clearBtn;
+        this.ctx = canvas.getContext('2d');
+        this.isDrawing = false;
+        this.hasSignature = false;
+        this.lastPoint = null;
+
+        this._bindEvents();
+        this.resize();
+      }
+
+      _configureContext() {
+        this.ctx.lineCap = 'round';
+        this.ctx.lineJoin = 'round';
+        this.ctx.strokeStyle = '#0f172a';
+        this.ctx.lineWidth = 2.6;
+      }
+
+      /**
+       * Menyesuaikan ukuran piksel kanvas dengan ukuran wadah agar garis tajam di layar Retina/DPI tinggi
+       * dan mempertahankan gambar tanda tangan jika ukuran layar berubah.
+       */
+      resize() {
+        try {
+          const rect = this.wrapper.getBoundingClientRect();
+          const width = Math.max(200, Math.floor(rect.width));
+          const height = Math.max(140, Math.floor(rect.height));
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+          const previousData = this.hasSignature ? this.canvas.toDataURL('image/png') : null;
+
+          this.canvas.width = Math.floor(width * dpr);
+          this.canvas.height = Math.floor(height * dpr);
+          this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          this._configureContext();
+
+          if (previousData) {
+            const img = new Image();
+            img.onload = () => {
+              this.ctx.drawImage(img, 0, 0, width, height);
+            };
+            img.src = previousData;
+          }
+        } catch (err) {
+          console.error('Gagal menyesuaikan ukuran kanvas tanda tangan:', err);
+        }
+      }
+
+      _getCoordinates(clientX, clientY) {
+        const rect = this.canvas.getBoundingClientRect();
+        return {
+          x: clientX - rect.left,
+          y: clientY - rect.top,
+        };
+      }
+
+      _startStroke(x, y) {
+        this.isDrawing = true;
+        this.lastPoint = { x, y };
+        if (!this.hasSignature) {
+          this.hasSignature = true;
+          if (this.placeholderEl) {
+            this.placeholderEl.classList.add('hidden');
+          }
+        }
+        this.ctx.beginPath();
+        this.ctx.moveTo(x, y);
+        this.ctx.lineTo(x + 0.1, y + 0.1);
+        this.ctx.stroke();
+      }
+
+      _moveStroke(x, y) {
+        if (!this.isDrawing || !this.lastPoint) return;
+        this.ctx.beginPath();
+        this.ctx.moveTo(this.lastPoint.x, this.lastPoint.y);
+        this.ctx.lineTo(x, y);
+        this.ctx.stroke();
+        this.lastPoint = { x, y };
+      }
+
+      _endStroke() {
+        this.isDrawing = false;
+        this.lastPoint = null;
+      }
+
+      clear() {
+        const rect = this.wrapper.getBoundingClientRect();
+        this.ctx.clearRect(0, 0, rect.width, rect.height);
+        this.isDrawing = false;
+        this.hasSignature = false;
+        this.lastPoint = null;
+        if (this.placeholderEl) {
+          this.placeholderEl.classList.remove('hidden');
+        }
+      }
+
+      toDataURL() {
+        if (!this.hasSignature) return null;
+        return this.canvas.toDataURL('image/png');
+      }
+
+      _bindEvents() {
+        // Event Mouse
+        this.canvas.addEventListener('mousedown', (e) => {
+          if (e.button !== 0) return;
+          const pt = this._getCoordinates(e.clientX, e.clientY);
+          this._startStroke(pt.x, pt.y);
+        });
+
+        window.addEventListener('mousemove', (e) => {
+          if (!this.isDrawing) return;
+          const pt = this._getCoordinates(e.clientX, e.clientY);
+          this._moveStroke(pt.x, pt.y);
+        });
+
+        window.addEventListener('mouseup', () => {
+          this._endStroke();
+        });
+
+        // Event Sentuh (Touch) untuk HP/Tablet
+        this.canvas.addEventListener('touchstart', (e) => {
+          if (e.touches.length === 0) return;
+          e.preventDefault();
+          const touch = e.touches[0];
+          const pt = this._getCoordinates(touch.clientX, touch.clientY);
+          this._startStroke(pt.x, pt.y);
+        }, { passive: false });
+
+        this.canvas.addEventListener('touchmove', (e) => {
+          if (!this.isDrawing || e.touches.length === 0) return;
+          e.preventDefault();
+          const touch = e.touches[0];
+          const pt = this._getCoordinates(touch.clientX, touch.clientY);
+          this._moveStroke(pt.x, pt.y);
+        }, { passive: false });
+
+        this.canvas.addEventListener('touchend', (e) => {
+          e.preventDefault();
+          this._endStroke();
+        }, { passive: false });
+
+        // Tombol hapus tanda tangan
+        if (this.clearBtn) {
+          this.clearBtn.addEventListener('click', () => this.clear());
+        }
+
+        // Penyesuaian saat layar di-resize
+        window.addEventListener('resize', () => this.resize());
+      }
+    }
+
+    // Kunci penyimpanan lokal di browser
+    const STORAGE_KEY = 'meganet_field_sales_submissions_v1';
+    const SESSION_KEY = 'meganet_field_sales_session_v1';
+
+    // Daftar akun sales yang diizinkan (demo lokal)
+    const SALES_ACCOUNTS = [
+      { username: 'Meganet', password: 'mega123', displayName: 'ABDILAH' },
+      { username: 'admin', password: 'admin123', displayName: 'Admin Mega.net' },
+    ];
+
+    /**
+     * Membuka aplikasi/web Telegram dengan pesan laporan pelanggan yang sudah terisi otomatis
+     */
+    function openTelegramReport(record) {
+      const lines = [
+        'LAPORAN PELANGGAN BARU — MEGA.NET',
+        '--------------------------------',
+        `Nama Pelanggan: ${record.customerName}`,
+        `No. WA/HP: ${record.customerPhone}`,
+        `Sales: ${record.salesName}`,
+        `Alamat: ${record.customerAddress}`,
+      ];
+
+      if (record.addressLandmark) {
+        lines.push(`Patokan: ${record.addressLandmark}`);
+      }
+      lines.push(`Paket: ${record.packageName} (${formatRupiah(record.packagePrice)}/bln)`);
+      if (record.salesNotes) {
+        lines.push(`Catatan: ${record.salesNotes}`);
+      }
+      lines.push(`Waktu Input: ${record.createdAt}`);
+      lines.push('Tanda Tangan Digital: Sudah ditandatangani');
+
+      const messageText = encodeURIComponent(lines.join('\n'));
+      const shareUrl = `https://t.me/share/url?url=${encodeURIComponent('https://mega.net')}&text=${messageText}`;
+      window.open(shareUrl, '_blank', 'noopener,noreferrer');
+    }
+
+    /**
+     * Memuat data riwayat dari localStorage dengan penanganan error
+     */
+    function loadSubmissions() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (err) {
+        console.error('Gagal membaca riwayat dari localStorage:', err);
+        return [];
+      }
+    }
+
+    /**
+     * Menyimpan daftar riwayat ke localStorage
+     */
+    function saveSubmissions(items) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+      } catch (err) {
+        console.error('Gagal menyimpan riwayat ke localStorage:', err);
+        showBanner('error', 'Penyimpanan browser penuh atau diblokir. Data tetap ditampilkan sementara.');
+      }
+    }
+
+    /**
+     * Merender daftar riwayat penginputan pelanggan di panel kanan
+     */
+    function renderSubmissions(items) {
+      const listEl = document.getElementById('submissions-list');
+      const countEl = document.getElementById('submission-count');
+      if (!listEl || !countEl) return;
+
+      countEl.textContent = `${items.length} Data`;
+
+      if (items.length === 0) {
+        listEl.innerHTML = `
+          <div class="rounded-2xl border border-dashed border-slate-200 p-8 text-center">
+            <p class="text-sm font-medium text-slate-600">Belum ada data pelanggan tersimpan</p>
+            <p class="text-xs text-slate-400 mt-1">Isi form di samping dan tanda tangani untuk menyimpan pendaftaran pertama.</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = items.map((item) => `
+        <article class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">${escapeHtml(item.customerName)}</h3>
+              <p class="text-xs text-slate-500">${escapeHtml(item.customerPhone)} • Sales: ${escapeHtml(item.salesName)}</p>
+            </div>
+            <span class="text-[11px] font-semibold bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full shrink-0">
+              Tersimpan
+            </span>
+          </div>
+
+          <div class="text-xs text-slate-700 space-y-1 bg-white rounded-xl p-3 border border-slate-100">
+            <p><span class="font-semibold text-slate-500">Alamat:</span> ${escapeHtml(item.customerAddress)}</p>
+            ${item.addressLandmark ? `<p><span class="font-semibold text-slate-500">Patokan:</span> ${escapeHtml(item.addressLandmark)}</p>` : ''}
+            <p>
+              <span class="font-semibold text-slate-500">Paket:</span>
+              <span class="font-semibold text-brand-700">${escapeHtml(item.packageName)}</span>
+              (${formatRupiah(item.packagePrice)}/bln)
+            </p>
+            ${item.salesNotes ? `<p><span class="font-semibold text-slate-500">Catatan:</span> ${escapeHtml(item.salesNotes)}</p>` : ''}
+          </div>
+
+          <div class="flex items-end justify-between gap-3 pt-1">
+            <div class="text-right space-y-1.5 w-full">
+              <span class="block text-[11px] text-slate-400 text-left">${escapeHtml(item.createdAt)}</span>
+              <div class="flex items-center justify-between gap-2">
+                <button
+                  type="button"
+                  data-telegram-id="${escapeHtml(item.id)}"
+                  class="send-tg-btn inline-flex items-center gap-1.5 text-xs font-semibold text-white bg-sky-500 hover:bg-sky-600 active:bg-sky-700 px-3 py-1.5 rounded-lg shadow-sm transition cursor-pointer"
+                  title="Buka Telegram dengan isi laporan"
+                >
+                  <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z"/>
+                  </svg>
+                  Telegram
+                </button>
+                <button
+                  type="button"
+                  data-delete-id="${escapeHtml(item.id)}"
+                  class="delete-item-btn text-xs font-medium text-rose-600 hover:text-rose-700 hover:underline cursor-pointer"
+                >
+                  Hapus
+                </button>
+              </div>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    // Inisialisasi aplikasi saat halaman siap
+    document.addEventListener('DOMContentLoaded', () => {
+      const loginScreen = document.getElementById('login-screen');
+      const appShell = document.getElementById('app-shell');
+      const loginForm = document.getElementById('login-form');
+      const loginError = document.getElementById('login-error');
+      const loginUsernameInput = document.getElementById('login-username');
+      const loginPasswordInput = document.getElementById('login-password');
+      const logoutBtn = document.getElementById('logout-btn');
+
+      const form = document.getElementById('customer-form');
+      const packageSelect = document.getElementById('package-select');
+      const pkgTitle = document.getElementById('pkg-title');
+      const pkgDesc = document.getElementById('pkg-desc');
+      const pkgPrice = document.getElementById('pkg-price');
+      const salesInput = document.getElementById('sales-name');
+      const headerSalesName = document.getElementById('header-sales-name');
+      const resetBtn = document.getElementById('reset-form-btn');
+      const submissionsList = document.getElementById('submissions-list');
+
+      const signaturePad = new SignaturePad(
+        document.getElementById('signature-pad'),
+        document.getElementById('signature-wrapper'),
+        document.getElementById('signature-placeholder'),
+        document.getElementById('clear-signature-btn')
+      );
+
+      let submissions = loadSubmissions();
+      renderSubmissions(submissions);
+
+      const tgAutoOpenInput = document.getElementById('tg-auto-open');
+
+      // Mengatur tampilan sesuai status login
+      function setLoggedInUser(account) {
+        if (account) {
+          loginScreen.classList.add('hidden');
+          appShell.classList.remove('hidden');
+          if (salesInput) salesInput.value = account.displayName;
+          if (headerSalesName) headerSalesName.textContent = account.displayName;
+          window.requestAnimationFrame(() => signaturePad.resize());
+        } else {
+          appShell.classList.add('hidden');
+          loginScreen.classList.remove('hidden');
+        }
+      }
+
+      // Cek sesi login tersimpan
+      try {
+        const savedSession = sessionStorage.getItem(SESSION_KEY);
+        if (savedSession) {
+          setLoggedInUser(JSON.parse(savedSession));
+        }
+      } catch (err) {
+        console.error('Gagal membaca sesi login:', err);
+      }
+
+      // Proses Login
+      loginForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const username = loginUsernameInput.value.trim().toLowerCase();
+        const password = loginPasswordInput.value;
+
+        const matchedAccount = SALES_ACCOUNTS.find(
+          (acc) => acc.username.toLowerCase() === username && acc.password === password
+        );
+
+        if (!matchedAccount) {
+          loginError.textContent = 'Username atau password salah. Silakan coba lagi.';
+          loginError.classList.remove('hidden');
+          return;
+        }
+
+        loginError.classList.add('hidden');
+        try {
+          sessionStorage.setItem(SESSION_KEY, JSON.stringify(matchedAccount));
+        } catch (err) {
+          console.error('Gagal menyimpan sesi login:', err);
+        }
+        loginForm.reset();
+        setLoggedInUser(matchedAccount);
+        showBanner('success', `Selamat datang, ${matchedAccount.displayName}!`);
+      });
+
+      // Proses Logout
+      logoutBtn.addEventListener('click', () => {
+        try {
+          sessionStorage.removeItem(SESSION_KEY);
+        } catch (err) {
+          console.error('Gagal menghapus sesi login:', err);
+        }
+        setLoggedInUser(null);
+      });
+
+      // Sinkronkan nama sales di header
+      if (salesInput && headerSalesName) {
+        salesInput.addEventListener('input', () => {
+          headerSalesName.textContent = salesInput.value.trim() || 'Sales Mega.net';
+        });
+      }
+
+      // Perbarui tampilan detail paket saat dropdown berubah
+      function updatePackageInfo() {
+        const selectedOption = packageSelect.options[packageSelect.selectedIndex];
+        const val = packageSelect.value;
+        if (!val || !selectedOption) {
+          pkgTitle.textContent = 'Belum ada paket dipilih';
+          pkgDesc.textContent = 'Silakan pilih salah satu paket langganan Mega.net di atas.';
+          pkgPrice.textContent = 'Rp 0';
+          return;
+        }
+        pkgTitle.textContent = val;
+        pkgDesc.textContent = selectedOption.getAttribute('data-desc') || '';
+        pkgPrice.textContent = formatRupiah(selectedOption.getAttribute('data-price')) + '/bln';
+      }
+
+      packageSelect.addEventListener('change', updatePackageInfo);
+
+      // Bersihkan seluruh form
+      function resetAllForm() {
+        form.reset();
+        if (salesInput && headerSalesName) {
+          headerSalesName.textContent = salesInput.value.trim() || 'Sales Mega.net';
+        }
+        signaturePad.clear();
+        updatePackageInfo();
+      }
+
+      resetBtn.addEventListener('click', () => {
+        resetAllForm();
+        showBanner('info', 'Form telah dibersihkan.');
+      });
+
+      // Tangani submit form
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const customerName = document.getElementById('customer-name').value.trim();
+        const customerPhone = document.getElementById('customer-phone').value.trim();
+        const salesName = salesInput.value.trim() || 'Sales Mega.net';
+        const customerAddress = document.getElementById('customer-address').value.trim();
+        const addressLandmark = document.getElementById('address-landmark').value.trim();
+        const packageName = packageSelect.value;
+        const selectedOption = packageSelect.options[packageSelect.selectedIndex];
+        const packagePrice = selectedOption ? Number(selectedOption.getAttribute('data-price') || 0) : 0;
+        const salesNotes = document.getElementById('sales-notes').value.trim();
+        const agreeTerms = document.getElementById('agree-terms').checked;
+        const signatureDataUrl = signaturePad.toDataURL();
+
+        if (!customerName) {
+          showBanner('error', 'Nama pelanggan wajib diisi.');
+          document.getElementById('customer-name').focus();
+          return;
+        }
+        if (!customerPhone) {
+          showBanner('error', 'Nomor WhatsApp / HP pelanggan wajib diisi.');
+          document.getElementById('customer-phone').focus();
+          return;
+        }
+        if (!customerAddress) {
+          showBanner('error', 'Alamat pemasangan pelanggan wajib diisi.');
+          document.getElementById('customer-address').focus();
+          return;
+        }
+        if (!packageName) {
+          showBanner('error', 'Silakan pilih paket langganan Mega.net terlebih dahulu.');
+          packageSelect.focus();
+          return;
+        }
+        if (!signatureDataUrl) {
+          showBanner('error', 'Tanda tangan digital pelanggan belum dibuat. Silakan tanda tangani di kotak yang tersedia.');
+          return;
+        }
+        if (!agreeTerms) {
+          showBanner('error', 'Centang kotak persetujuan pelanggan sebelum menyimpan data.');
+          return;
+        }
+
+        const newRecord = {
+          id: 'mgn-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+          customerName,
+          customerPhone,
+          salesName,
+          customerAddress,
+          addressLandmark,
+          packageName,
+          packagePrice,
+          salesNotes,
+          signatureDataUrl,
+          createdAt: new Date().toLocaleString('id-ID', {
+            day: '2-digit',
+            month: 'short',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+          }),
+        };
+
+        submissions = [newRecord, ...submissions];
+        saveSubmissions(submissions);
+        renderSubmissions(submissions);
+        resetAllForm();
+
+        if (tgAutoOpenInput && tgAutoOpenInput.checked) {
+          openTelegramReport(newRecord);
+          showBanner('success', `Data "${customerName}" tersimpan & membuka Telegram untuk mengirim laporan.`);
+        } else {
+          showBanner('success', `Data pelanggan "${customerName}" beserta tanda tangan digital berhasil disimpan.`);
+        }
+      });
+
+      // Hapus item riwayat atau buka laporan di Telegram
+      submissionsList.addEventListener('click', (e) => {
+        const tgBtn = e.target.closest('.send-tg-btn');
+        if (tgBtn) {
+          const id = tgBtn.getAttribute('data-telegram-id');
+          const record = submissions.find((item) => item.id === id);
+          if (!record) return;
+          openTelegramReport(record);
+          showBanner('info', `Membuka Telegram untuk laporan "${record.customerName}".`);
+          return;
+        }
+
+        const btn = e.target.closest('.delete-item-btn');
+        if (!btn) return;
+        const id = btn.getAttribute('data-delete-id');
+        submissions = submissions.filter((item) => item.id !== id);
+        saveSubmissions(submissions);
+        renderSubmissions(submissions);
+        showBanner('info', 'Satu data riwayat pelanggan telah dihapus.');
+      });
+    });
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(console.error));
+    }
+  </script>
+</body>
+</html>
